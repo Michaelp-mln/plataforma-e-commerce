@@ -1,0 +1,422 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Display",
+    "SF Pro Text", "Segoe UI", system-ui, sans-serif;
+}
+
+/* ---------------------------------------------------------------------------
+   Tokens da cena espacial — o plugin "ambience" troca --accent-h em runtime
+--------------------------------------------------------------------------- */
+:root {
+  --accent-h: 265;
+  --accent: hsl(var(--accent-h) 95% 66%);
+  --accent-strong: hsl(var(--accent-h) 95% 60%);
+  --accent-soft: hsl(var(--accent-h) 90% 70% / 0.16);
+  --accent-glow: hsl(var(--accent-h) 95% 65% / 0.45);
+}
+
+html {
+  scrollbar-color: hsl(var(--accent-h) 40% 35%) transparent;
+}
+
+body {
+  background: #05050f;
+  color: #f4f4fb;
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+  min-height: 100vh;
+}
+
+::selection {
+  background: var(--accent-glow);
+}
+
+/* ---------------------------------------------------------------------------
+   Palco: gradiente dinâmico de fundo (blobs aurora + véu cônico)
+--------------------------------------------------------------------------- */
+.bg-stage {
+  position: fixed;
+  inset: 0;
+  z-index: -10;
+  overflow: hidden;
+  background:
+    radial-gradient(120% 90% at 50% 0%, hsl(var(--accent-h) 60% 16% / 0.9), transparent 60%),
+    linear-gradient(180deg, #070716 0%, #05050f 55%, #030309 100%);
+  transition: background 1.2s ease;
+}
+
+.bg-stage::after {
+  /* granulado sutil para dar textura de vidro fosco à cena */
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.05'/%3E%3C/svg%3E");
+  pointer-events: none;
+}
+
+.blob {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(90px);
+  mix-blend-mode: screen;
+  will-change: transform;
+  transition: background 1.2s ease;
+}
+
+.blob-1 {
+  width: 55vw;
+  height: 55vw;
+  top: -18%;
+  left: -12%;
+  background: radial-gradient(circle, hsl(var(--accent-h) 90% 55% / 0.55), transparent 65%);
+  animation: drift-1 26s ease-in-out infinite alternate;
+}
+
+.blob-2 {
+  width: 45vw;
+  height: 45vw;
+  top: 5%;
+  right: -15%;
+  background: radial-gradient(circle, hsl(calc(var(--accent-h) + 75) 90% 60% / 0.42), transparent 65%);
+  animation: drift-2 32s ease-in-out infinite alternate;
+}
+
+.blob-3 {
+  width: 50vw;
+  height: 50vw;
+  bottom: -25%;
+  left: 20%;
+  background: radial-gradient(circle, hsl(calc(var(--accent-h) - 55) 85% 55% / 0.35), transparent 65%);
+  animation: drift-3 38s ease-in-out infinite alternate;
+}
+
+@keyframes drift-1 {
+  from { transform: translate(-6%, -4%) scale(1) rotate(0deg); }
+  to   { transform: translate(10%, 12%) scale(1.2) rotate(20deg); }
+}
+
+@keyframes drift-2 {
+  from { transform: translate(4%, 10%) scale(1.15); }
+  to   { transform: translate(-12%, -6%) scale(0.9); }
+}
+
+@keyframes drift-3 {
+  from { transform: translate(-8%, 6%) scale(1); }
+  to   { transform: translate(14%, -10%) scale(1.25); }
+}
+
+/* ---------------------------------------------------------------------------
+   Glassmorphism: reflexo interno + borda gradiente brilhante
+--------------------------------------------------------------------------- */
+.glass {
+  position: relative;
+  border-radius: 1.5rem;
+  background: linear-gradient(
+    150deg,
+    rgba(255, 255, 255, 0.10),
+    rgba(255, 255, 255, 0.03) 38%,
+    rgba(255, 255, 255, 0.06)
+  );
+  backdrop-filter: blur(22px) saturate(160%);
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+  box-shadow:
+    0 24px 70px -28px rgba(0, 0, 0, 0.65),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+
+/* borda brilhante: gradiente de 1px desenhado com mask exclude */
+.glass::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(
+    155deg,
+    rgba(255, 255, 255, 0.55),
+    rgba(255, 255, 255, 0.08) 32%,
+    var(--accent-glow) 68%,
+    rgba(255, 255, 255, 0.30)
+  );
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+/* reflexo interno no topo, como vidro do visionOS */
+.glass::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background:
+    radial-gradient(130% 55% at 50% -12%, rgba(255, 255, 255, 0.16), transparent 62%),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.09), transparent 16%);
+  pointer-events: none;
+}
+
+/* brilho especular que segue o cursor (definido por --mx/--my no tilt) */
+.glare {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    340px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(255, 255, 255, 0.14),
+    transparent 65%
+  );
+  opacity: var(--pop, 0);
+  transition: opacity 0.35s ease;
+  pointer-events: none;
+  z-index: 5;
+}
+
+/* ---------------------------------------------------------------------------
+   Tilt 3D — o card inclina seguindo o cursor
+--------------------------------------------------------------------------- */
+.tilt {
+  transform: perspective(1100px)
+    rotateX(var(--rx, 0deg))
+    rotateY(var(--ry, 0deg))
+    scale(calc(1 + var(--pop, 0) * 0.02));
+  transform-style: preserve-3d;
+  transition: transform 0.16s ease-out, box-shadow 0.3s ease;
+  will-change: transform;
+}
+
+.tilt:hover {
+  box-shadow:
+    0 34px 90px -30px rgba(0, 0, 0, 0.75),
+    0 0 50px -12px var(--accent-glow),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+
+.depth-1 { transform: translateZ(28px); }
+.depth-2 { transform: translateZ(52px); }
+.depth-3 { transform: translateZ(80px); }
+
+/* ---------------------------------------------------------------------------
+   Vitrine do produto (tile com gradiente da cor do produto)
+--------------------------------------------------------------------------- */
+.art {
+  position: relative;
+  border-radius: 1.1rem;
+  overflow: visible;
+  display: grid;
+  place-items: center;
+  transform-style: preserve-3d;
+  background:
+    radial-gradient(120% 110% at 22% 0%, hsl(var(--hue) 95% 62% / 0.34), transparent 55%),
+    radial-gradient(120% 120% at 85% 100%, hsl(calc(var(--hue) + 60) 90% 58% / 0.25), transparent 60%),
+    linear-gradient(160deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.02));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+.art-halo {
+  position: absolute;
+  width: 58%;
+  height: 58%;
+  border-radius: 50%;
+  background: radial-gradient(circle, hsl(var(--hue) 95% 62% / 0.5), transparent 70%);
+  filter: blur(22px);
+  animation: pulse-halo 5s ease-in-out infinite;
+}
+
+@keyframes pulse-halo {
+  0%, 100% { transform: scale(1); opacity: 0.8; }
+  50%      { transform: scale(1.22); opacity: 1; }
+}
+
+.art-emoji {
+  position: relative;
+  filter: drop-shadow(0 18px 22px rgba(0, 0, 0, 0.5));
+  animation: floaty 6s ease-in-out infinite;
+}
+
+/* ---------------------------------------------------------------------------
+   Ícones flutuando em camadas de profundidade distintas
+--------------------------------------------------------------------------- */
+.float-layer {
+  position: absolute;
+  will-change: transform;
+}
+
+.floaty {
+  display: inline-block;
+  animation: floaty var(--dur, 7s) ease-in-out var(--delay, 0s) infinite;
+}
+
+@keyframes floaty {
+  0%, 100% { transform: translateY(0) rotate(-2deg); }
+  50%      { transform: translateY(-16px) rotate(3deg); }
+}
+
+/* ---------------------------------------------------------------------------
+   Tipografia e componentes
+--------------------------------------------------------------------------- */
+.text-aurora {
+  background: linear-gradient(
+    100deg,
+    #ffffff 10%,
+    hsl(var(--accent-h) 95% 80%) 38%,
+    hsl(calc(var(--accent-h) + 70) 95% 76%) 62%,
+    #ffffff 90%
+  );
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: shine 9s linear infinite;
+}
+
+@keyframes shine {
+  to { background-position: 200% center; }
+}
+
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 9999px;
+  padding: 0.7rem 1.5rem;
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: #fff;
+  background: linear-gradient(
+    135deg,
+    hsl(var(--accent-h) 95% 64%),
+    hsl(calc(var(--accent-h) + 40) 90% 58%)
+  );
+  box-shadow:
+    0 10px 30px -8px var(--accent-glow),
+    inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  transition: transform 0.15s ease, box-shadow 0.2s ease, filter 0.2s ease;
+  cursor: pointer;
+}
+
+.btn-primary:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.1);
+  box-shadow:
+    0 16px 40px -10px var(--accent-glow),
+    inset 0 1px 0 rgba(255, 255, 255, 0.4);
+}
+
+.btn-primary:active {
+  transform: translateY(0) scale(0.98);
+}
+
+.btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 9999px;
+  padding: 0.65rem 1.35rem;
+  font-weight: 500;
+  font-size: 0.9rem;
+  color: rgba(255, 255, 255, 0.85);
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(12px);
+  transition: background 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+  cursor: pointer;
+}
+
+.btn-ghost:hover {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: var(--accent-glow);
+  transform: translateY(-1px);
+}
+
+.chip {
+  border-radius: 9999px;
+  padding: 0.45rem 1.1rem;
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.75);
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(10px);
+  transition: all 0.2s ease;
+  cursor: pointer;
+}
+
+.chip:hover {
+  background: rgba(255, 255, 255, 0.11);
+  color: #fff;
+}
+
+.chip-active {
+  color: #fff;
+  background: var(--accent-soft);
+  border-color: var(--accent-glow);
+  box-shadow: 0 0 22px -6px var(--accent-glow);
+}
+
+.badge-glow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  border-radius: 9999px;
+  padding: 0.22rem 0.7rem;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: #fff;
+  background: linear-gradient(
+    135deg,
+    hsl(var(--accent-h) 95% 62%),
+    hsl(calc(var(--accent-h) + 45) 92% 56%)
+  );
+  box-shadow: 0 4px 18px -4px var(--accent-glow);
+}
+
+.input-glass {
+  border-radius: 0.9rem;
+  padding: 0.6rem 1rem;
+  font-size: 0.85rem;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.input-glass::placeholder {
+  color: rgba(255, 255, 255, 0.35);
+}
+
+.input-glass:focus {
+  border-color: var(--accent-glow);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.divider-glass {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.18), transparent);
+}
+
+/* entrada suave dos micro-frontends ao trocar de rota */
+.mfe-enter {
+  animation: mfe-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes mfe-in {
+  from { opacity: 0; transform: translateY(18px) scale(0.985); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .blob, .floaty, .art-emoji, .art-halo, .text-aurora {
+    animation: none !important;
+  }
+  .tilt {
+    transition: none;
+  }
+}

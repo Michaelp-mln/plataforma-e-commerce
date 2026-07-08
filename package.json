@@ -1,0 +1,22 @@
+{
+  "name": "nebula-store",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "E-commerce espacial de periféricos gamer e acessórios de celular — arquitetura de micro-frontends + plugins",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.1.11",
+    "@vitejs/plugin-react": "^4.6.0",
+    "tailwindcss": "^4.1.11",
+    "vite": "^6.3.5"
+  }
+}
