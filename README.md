@@ -4,16 +4,6 @@ E-commerce de periféricos gamer e acessórios de celular com interface de
 **computação espacial** — React + Tailwind, glassmorphism, tilt 3D e fundo
 com gradiente dinâmico.
 
-## Como rodar
-
-```bash
-npm install   # baixa as dependências (recria a pasta node_modules)
-npm run dev   # abre em http://localhost:5173
-```
-
-> A pasta `node_modules` não fica no repositório de propósito: o
-> `npm install` a reconstrói a partir do `package.json` e do
-> `package-lock.json`.
 
 ## Arquitetura
 
